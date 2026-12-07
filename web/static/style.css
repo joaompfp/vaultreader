@@ -1225,8 +1225,17 @@ a.wikilink-missing {
 .et-mermaid-menu button:hover {
   background: var(--bg2);
 }
+/* Phones: one scrollable strip instead of no formatting controls at all. */
 @media (max-width: 700px) {
-  #editor-toolbar { display: none; }
+  #editor-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 6px;
+  }
+  #editor-toolbar::-webkit-scrollbar { display: none; }
+  #editor-toolbar > * { flex-shrink: 0; }
+  #editor-toolbar .et-btn { height: 32px; min-width: 32px; }
 }
 
 /* ── Template picker (overlay) ─────────────────── */
@@ -3092,4 +3101,10 @@ mark {
 
   .folder-view { padding: 10px 12px; }
   .fv-item { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+@media (max-width: 700px) {
+  #breadcrumb-row { padding: 2px 12px; }
+  /* Status bar: brand + build only; the word stats and their separator go. */
+  .sb-context, .sb-brand-btn + .sb-sep { display: none; }
 }

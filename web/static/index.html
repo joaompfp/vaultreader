@@ -75,7 +75,7 @@
     </div>
 
     <!-- Vault icon row -->
-    <div class="vault-icons" x-show="sidebarView === 'folders'">
+    <div class="vault-icons" x-show="sidebarView === 'folders' && vaults.length > 1">
       <template x-for="v in vaults" :key="v">
         <button class="vault-btn"
                 :class="{ active: activeVault === v }"
