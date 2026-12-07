@@ -3,6 +3,7 @@
 package server
 
 import (
+	"mime"
 	"net/http"
 	"os"
 	pathpkg "path"
@@ -108,7 +109,7 @@ func (s *server) handleFile(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	setRawFileHeaders(w, strings.ToLower(filepath.Ext(full)))
+	setRawFileHeaders(w, full)
 	w.Header().Set("Cache-Control", "max-age=3600")
 	http.ServeFile(w, r, full)
 }
@@ -147,10 +148,13 @@ var textFileExts = map[string]bool{
 // http.ServeFile — and anything outside passiveFileTypes is served under
 // a sandbox CSP: an opaque origin that cannot reach the API with the
 // viewer's session. SVG keeps image/svg+xml so <img> embeds work; the
-// sandbox only matters when it is opened directly. ext is lower-case
-// with the leading dot.
-func setRawFileHeaders(w http.ResponseWriter, ext string) {
+// sandbox only matters when it is opened directly. name is the file's path
+// or base name: its extension picks the type, and files served as opaque
+// bytes get Content-Disposition: attachment carrying it — without that the
+// browser names the download after the URL's last segment ("file").
+func setRawFileHeaders(w http.ResponseWriter, name string) {
 	h := w.Header()
+	ext := strings.ToLower(filepath.Ext(name))
 	h.Set("X-Content-Type-Options", "nosniff")
 	if ct, ok := passiveFileTypes[ext]; ok {
 		h.Set("Content-Type", ct)
@@ -164,6 +168,7 @@ func setRawFileHeaders(w http.ResponseWriter, ext string) {
 		h.Set("Content-Type", "text/plain; charset=utf-8")
 	default:
 		h.Set("Content-Type", "application/octet-stream")
+		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": filepath.Base(name)}))
 	}
 }
 

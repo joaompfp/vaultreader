@@ -3,6 +3,7 @@
 package server
 
 import (
+	"mime"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -173,5 +174,25 @@ func TestSharePageForbidsFrames(t *testing.T) {
 	csp := do(t, s.handler(), "GET", "/share/"+e.Token, "", nil).Header().Get("Content-Security-Policy")
 	if !strings.Contains(csp, "frame-src 'none'") || !strings.Contains(csp, "child-src 'none'") {
 		t.Errorf("share CSP %q lacks frame-src/child-src 'none'", csp)
+	}
+}
+
+// Opaque downloads (docx, zip, …) carry their own name: without a
+// Content-Disposition the browser names them after the URL's last segment,
+// which for /api/file is just "file". Inline types must not be forced to download.
+func TestRawFileDownloadName(t *testing.T) {
+	s := newTestServer(t, AdminConfig{})
+	writeFile(t, filepath.Join(s.vaultsDir, "team", "Relatório final.docx"), "x")
+	writeFile(t, filepath.Join(s.vaultsDir, "team", "a.png"), "x")
+	h := s.handler()
+
+	rec := do(t, h, "GET", "/api/file?vault=team&path=Relat%C3%B3rio+final.docx", "", nil)
+	cd := rec.Header().Get("Content-Disposition")
+	_, params, err := mime.ParseMediaType(cd)
+	if err != nil || !strings.HasPrefix(cd, "attachment") || params["filename"] != "Relatório final.docx" {
+		t.Errorf("docx Content-Disposition = %q (params %v, err %v)", cd, params, err)
+	}
+	if cd := do(t, h, "GET", "/api/file?vault=team&path=a.png", "", nil).Header().Get("Content-Disposition"); cd != "" {
+		t.Errorf("png Content-Disposition = %q, want none", cd)
 	}
 }

@@ -224,7 +224,7 @@ func (s *server) handleShareView(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Not found.", http.StatusNotFound)
 			return
 		}
-		setRawFileHeaders(w, pathExt)
+		setRawFileHeaders(w, e.Path)
 		w.Header().Set("Cache-Control", "max-age=3600")
 		http.ServeFile(w, r, full)
 		return
@@ -420,7 +420,7 @@ func (s *server) handleShareFile(w http.ResponseWriter, r *http.Request, e *Shar
 		http.Error(w, "file type not served via share", http.StatusForbidden)
 		return
 	}
-	setRawFileHeaders(w, ext)
+	setRawFileHeaders(w, full)
 	http.ServeFile(w, r, full)
 }
 

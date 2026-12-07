@@ -5,7 +5,6 @@ package server
 import (
 	"log"
 	"net/http"
-	"path"
 	"strings"
 
 	"golang.org/x/net/webdav"
@@ -36,7 +35,7 @@ func (s *server) newWebDAVHandler() http.Handler {
 		// /api/file (never sniffed), and every response sandboxed since
 		// WebDAV is never embedded by the SPA.
 		if (r.Method == http.MethodGet || r.Method == http.MethodHead) && !strings.HasSuffix(r.URL.Path, "/") {
-			setRawFileHeaders(w, strings.ToLower(path.Ext(r.URL.Path)))
+			setRawFileHeaders(w, r.URL.Path)
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "sandbox")

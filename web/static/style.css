@@ -1794,6 +1794,9 @@ a.wikilink-missing {
     top: 0; left: 0; bottom: 0;
     transform: translateX(0);
   }
+  /* Above the toolbar (201): the sidebar slides over it, and its header
+     (Folders | Recent, close) must not sit underneath. */
+  #sidebar { z-index: 211; }
   #sidebar.closed { transform: translateX(-100%); width: var(--sidebar-w); min-width: var(--sidebar-w); }
   #sidebar-resizer { display: none; }
   #backlinks {
@@ -1868,7 +1871,7 @@ a.wikilink-missing {
   cursor: pointer;
 }
 @media (max-width: 700px) {
-  .sidebar-scrim { display: block; }
+  .sidebar-scrim { display: block; z-index: 210; }
   /* only show scrim on mobile — x-show handles visibility */
 }
 
