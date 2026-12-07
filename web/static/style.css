@@ -18,6 +18,7 @@
   --link-wiki:   #9b1c1c;
   --link-wiki-missing: #cc4444;
   --sidebar-w:   240px;
+  --banner-h:    24px;
   --backlinks-w: 260px;
   --font:        system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:        "JetBrains Mono", "Fira Mono", "Cascadia Code", Consolas, monospace;
@@ -139,7 +140,7 @@ a:hover { text-decoration: underline; }
 .demo-banner {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 28px;
+  height: var(--banner-h);
   z-index: 400;
   display: flex;
   align-items: center;
@@ -159,8 +160,8 @@ a:hover { text-decoration: underline; }
   padding: 0 4px;
 }
 #app.has-banner {
-  margin-top: 28px;
-  height: calc(100vh - 28px);
+  margin-top: var(--banner-h);
+  height: calc(100vh - var(--banner-h));
 }
 
 /* ── Sidebar ─────────────────────────────────── */
@@ -3069,4 +3070,26 @@ mark {
 .trash-footer {
   padding: 12px 16px; border-top: 1px solid var(--border);
   display: flex; justify-content: flex-end; flex-shrink: 0;
+}
+
+/* ── Compact pass (design review 2026-12-07) ─────────────────────────────
+   Reclaim chrome on phones; keep every control on the bar. */
+#preview { line-height: 1.65; }
+@media (max-width: 700px) {
+  /* The fixed sidebar and its scrim start below the demo banner. */
+  #app.has-banner #sidebar,
+  #app.has-banner .sidebar-scrim { top: var(--banner-h); }
+
+  :root { --sidebar-w: min(78vw, 280px); }
+  .sidebar-header { padding: 6px 10px; }
+  .fl-item { min-height: 38px; padding: 5px 14px; }
+
+  #toolbar { padding: 2px 6px; min-height: 44px; gap: 2px; }
+  #toolbar .btn-icon { padding: 0 4px; min-width: 36px; }
+
+  #preview { padding: 12px 14px; }
+  #preview h1 { font-size: 23px; margin: 0.75rem 0 0.5rem; }
+
+  .folder-view { padding: 10px 12px; }
+  .fv-item { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
 }
