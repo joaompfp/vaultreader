@@ -3112,8 +3112,8 @@ mark {
     overflow-x: auto;
     text-overflow: clip;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-            mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
   }
   #breadcrumb-row > .toolbar-breadcrumb::-webkit-scrollbar { display: none; }
   #breadcrumb-row > .toolbar-breadcrumb > span { display: inline-flex; align-items: center; white-space: nowrap; padding: 0 8px; }
