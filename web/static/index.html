@@ -443,7 +443,8 @@
          The fm-toggle (stats + frontmatter) lives at the right edge of this
          row so we don't waste a whole row on a small button. -->
     <div id="breadcrumb-row" x-show="activeVault || activePath">
-      <span class="toolbar-breadcrumb">
+      <span class="toolbar-breadcrumb"
+            x-effect="activePath; activeVault; $nextTick(() => { $el.scrollLeft = $el.scrollWidth })">
         <template x-if="activePath">
           <span>
             <span class="tb-vault" @click="enterDir(activeVault, ''); activePath = ''" x-text="activeVault"></span>

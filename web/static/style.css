@@ -3104,7 +3104,33 @@ mark {
 }
 
 @media (max-width: 700px) {
-  #breadcrumb-row { padding: 2px 12px; }
+  /* Breadcrumb row: a proper 36px strip. The path scrolls sideways (kept
+     scrolled to the note title) with a soft fade; copy-path / properties
+     stay pinned at the right. */
+  #breadcrumb-row { padding: 0 6px 0 4px; min-height: 36px; gap: 2px; }
+  #breadcrumb-row > .toolbar-breadcrumb {
+    overflow-x: auto;
+    text-overflow: clip;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+  #breadcrumb-row > .toolbar-breadcrumb::-webkit-scrollbar { display: none; }
+  #breadcrumb-row > .toolbar-breadcrumb > span { display: inline-flex; align-items: center; white-space: nowrap; padding: 0 8px; }
+  #breadcrumb-row .tb-vault,
+  #breadcrumb-row .tb-seg,
+  #breadcrumb-row .tb-note { padding: 7px 6px; max-width: none; overflow: visible; }
+  #breadcrumb-row .tb-copypath,
+  #breadcrumb-row .fm-toggle.inline { min-width: 32px; min-height: 32px; }
+  /* The mermaid menu would be clipped by the scrolling editor strip, so it
+     becomes a bottom sheet above the status bar. */
+  .et-mermaid-menu {
+    position: fixed;
+    left: 8px; right: 8px; top: auto; bottom: 30px;
+    margin: 0;
+    z-index: 600;
+  }
+  .et-mermaid-menu button { padding: 12px 14px; font-size: 14px; }
   /* Status bar: brand + build only; the word stats and their separator go. */
   .sb-context, .sb-brand-btn + .sb-sep { display: none; }
 }
