@@ -31,6 +31,9 @@ Go files below are in `internal/server/` unless a path is given. They share `pac
 | Stats endpoint | `stats.go` |
 | Syncthing status | `sync.go` |
 | WebDAV mount (read-only via method allowlist) | `webdav.go` |
+| MCP endpoint (`POST /mcp`, stateless Streamable HTTP, JSON-RPC) | `mcp.go` |
+| MCP client keys (`appdata/mcp_clients.json`, hashed, vault scope, revoke) | `mcp_store.go` |
+| MCP tools (search, read, backlinks, resolve, recent, tags) | `mcp_tools.go` |
 | `server` struct, `AdminConfig`, admin token, writable paths, `POST /api/admin/config` (partial update) | `admin.go` |
 | Gzip middleware, JSON helpers, rate limiter | `http.go` |
 | Shared types, regexes, goldmark init, `staticFiles` | `data.go` |

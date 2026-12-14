@@ -393,6 +393,37 @@ The endpoint exposes everything under the vaults dir, including `.obsidian/`, `.
 
 ---
 
+## MCP
+
+Read-only Model Context Protocol endpoint for agents, over the same index the SPA reads. Full guide: [mcp.md](mcp.md).
+
+**Auth:** `Authorization: Bearer <key>`, where the key was minted by `POST /api/mcp/clients`. Never `Remote-User`: `/mcp` is exempt from `require_user` and authenticates itself. A request with any `Origin` header gets `403`; a missing or unknown key gets `401` with `WWW-Authenticate: Bearer realm="vaultreader"`; `Content-Type` must be `application/json` (`415` otherwise); 240 requests/minute per key gets `429`.
+
+### `POST /mcp`
+One JSON-RPC 2.0 message, or an array of them. Methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications (no `id`) get `202` with no body, as does a batch made only of notifications.
+
+**Response:** `200` with the JSON-RPC object (or array). Errors use the standard codes: `-32700` parse, `-32600` invalid request, `-32601` unknown method, `-32602` unknown tool or bad `tools/call` params. A tool that fails (unknown vault, note not found, out-of-scope vault) answers `200` with `isError: true` in the result instead of a JSON-RPC error.
+
+`GET /mcp` and `DELETE /mcp` return `405`: the transport is stateless and offers no SSE stream.
+
+Tools: `list_vaults`, `search_notes`, `read_note`, `get_backlinks`, `resolve_note`, `list_recent`, `list_tags`. None of them writes.
+
+### `GET /api/mcp/clients`
+**Response:** `{"clients": [{"id", "name", "vaults", "created_at", "created_by", "last_used"}]}`. No keys, no hashes.
+
+### `POST /api/mcp/clients`
+**Body:** `{"name": "laptop-agent", "vaults": ["personal"]}`. `name` required (≤ 64 characters); `vaults` optional, empty or absent means every vault, and each name must exist.
+
+**Response:** `201` with `{"client": {...}, "key": "vrmcp_…"}`. The key is returned here and nowhere else; only its SHA-256 is stored.
+
+### `POST /api/mcp/clients/revoke`
+**Body:** `{"id": "mc_…"}`, or `{"id": "*"}` to revoke every key.
+**Response:** `{"revoked": 1}`; `404` when the id is unknown.
+
+`/mcp` and `/api/mcp/clients*` answer `404` when `features.mcp` is `false`.
+
+---
+
 ## Static assets
 
 Anything not matched by the routes above falls through to `http.FileServer(http.FS(staticFiles))`:

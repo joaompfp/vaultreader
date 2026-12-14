@@ -42,6 +42,7 @@ type server struct {
 	cfgMu      sync.RWMutex
 	cfg        AdminConfig
 	shares     *ShareStore
+	mcp        *mcpStore
 	auditLog   *auditLog
 	shutdown   chan struct{}
 }

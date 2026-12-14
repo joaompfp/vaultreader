@@ -66,6 +66,10 @@ func (s *server) routes() *http.ServeMux {
 	mux.HandleFunc("/api/graph", s.handleGraph)
 	mux.HandleFunc("/api/tags", s.handleTags)
 	mux.HandleFunc("/webdav/", s.feature("webdav", s.newWebDAVHandler().ServeHTTP))
+	// MCP: read-only JSON-RPC for agents, its own bearer keys (appdata/mcp_clients.json).
+	mux.HandleFunc(mcpPath, s.feature("mcp", s.handleMCP))
+	mux.HandleFunc("/api/mcp/clients", s.feature("mcp", s.handleMCPClients))
+	mux.HandleFunc("/api/mcp/clients/revoke", s.feature("mcp", s.handleMCPClientRevoke))
 	return mux
 }
 
