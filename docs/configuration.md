@@ -23,9 +23,10 @@ Inside the Docker image these are the defaults; mount real paths over them.
 
 ```
 appdata/
-├── config.json     — admin token, RW paths, per-instance options
-├── shares.json     — active share tokens (auto-managed, do not edit by hand)
-├── audit.jsonl     — append-only log of who changed what (auto-managed)
+├── config.json       — admin token, RW paths, per-instance options
+├── shares.json       — active share tokens (auto-managed, do not edit by hand)
+├── mcp_clients.json  — MCP keys, stored as SHA-256 only (auto-managed)
+├── audit.jsonl       — append-only log of who changed what (auto-managed)
 └── icons/
     ├── personal.png
     ├── work.svg
@@ -68,7 +69,8 @@ Defaults reproduce the original single-user behaviour, so an existing `config.js
     "share_writable": false,
     "webdav": false,
     "sync_status": false,
-    "trash_empty": false
+    "trash_empty": false,
+    "mcp": false
   }
 }
 ```
@@ -87,6 +89,7 @@ Defaults reproduce the original single-user behaviour, so an existing `config.js
 | `features.webdav` | `true` | `false` | `/webdav/` |
 | `features.sync_status` | `true` | `false` | `/api/sync-status` |
 | `features.trash_empty` | `true` | `false` | `/api/trash/empty` |
+| `features.mcp` | `true` | `false` | `/mcp` and `/api/mcp/clients*`. Even with the flag on, `/mcp` answers `401` until a key is minted; see [mcp.md](mcp.md) |
 
 A disabled feature's route answers **404** (as if it did not exist) and the UI hides the matching controls. The resolved flags, `rw_paths`, `share_base_url`, `base_path`, `default_note`, `demo_mode`, current user and build version are exposed at `GET /api/instance`.
 

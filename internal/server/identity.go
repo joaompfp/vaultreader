@@ -28,7 +28,10 @@ func (s *server) requireUser(next http.Handler) http.Handler {
 		s.cfgMu.RLock()
 		required := s.cfg.RequireUser
 		s.cfgMu.RUnlock()
-		if !required || r.URL.Path == "/health" || strings.HasPrefix(r.URL.Path, "/share/") {
+		// /mcp authenticates itself with a per-client bearer key, so it does
+		// not depend on the forward-auth header — and must not accept one
+		// instead.
+		if !required || r.URL.Path == "/health" || r.URL.Path == mcpPath || strings.HasPrefix(r.URL.Path, "/share/") {
 			next.ServeHTTP(w, r)
 			return
 		}

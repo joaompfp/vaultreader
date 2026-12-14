@@ -140,6 +140,7 @@ If you only need to publish notes read-only, Perlite or a static site generator 
 - [Team instance](docs/team-instance.md) and [Authelia](docs/authelia.md)
 - [Security model](docs/security.md)
 - [API reference](docs/api.md), [architecture](docs/architecture.md), [theming](docs/theming.md)
+- [MCP access for agents](docs/mcp.md): a read-only endpoint for Claude Code, Codex, Cursor and scripts
 - [Changelog](CHANGELOG.md), [roadmap](ROADMAP.md)
 
 Screenshots are generated from the demo vault with `make screenshots` ([scripts/screenshots.mjs](scripts/screenshots.mjs)).

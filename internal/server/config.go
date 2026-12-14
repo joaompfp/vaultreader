@@ -16,7 +16,7 @@ import (
 // config.json → "features". A missing key means enabled, so an empty
 // config reproduces the original single-user behaviour. export_docx is
 // additionally off whenever officecli is not installed (see enabled).
-var knownFeatures = []string{"shares", "share_writable", "webdav", "sync_status", "trash_empty", "export_docx"}
+var knownFeatures = []string{"shares", "share_writable", "webdav", "sync_status", "trash_empty", "export_docx", "mcp"}
 
 func validateConfig(c AdminConfig) error {
 	for k := range c.Features {

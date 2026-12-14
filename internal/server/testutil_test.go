@@ -30,6 +30,7 @@ func newTestServer(t *testing.T, cfg AdminConfig) *server {
 		idx:        idx,
 		cfg:        cfg,
 		shares:     newShareStore(appdata),
+		mcp:        newMCPStore(appdata),
 		auditLog:   newAuditLog(appdata),
 		shutdown:   make(chan struct{}),
 	}

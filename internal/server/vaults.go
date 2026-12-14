@@ -14,19 +14,26 @@ import (
 // ─── Vaults ───────────────────────────────────────────────────────────────────
 
 func (s *server) handleVaults(w http.ResponseWriter, r *http.Request) {
+	vaults := s.orderVaults(s.vaultNames())
+	jsonResponse(w, vaults)
+}
+
+// vaultNames lists the vault directories, alphabetical, skipping hidden and
+// transient entries. Shared by /api/vaults and the MCP tools, which must
+// never disagree about what a vault is.
+func (s *server) vaultNames() []string {
 	entries, err := os.ReadDir(s.vaultsDir)
 	if err != nil {
-		http.Error(w, err.Error(), 500)
-		return
+		return nil
 	}
-	var names []string
+	names := []string{}
 	for _, e := range entries {
 		if e.IsDir() && !shouldSkip(e.Name()) {
 			names = append(names, e.Name())
 		}
 	}
-	vaults := s.orderVaults(names)
-	jsonResponse(w, vaults)
+	sort.Strings(names)
+	return names
 }
 
 // orderVaults returns names with config vault_order entries first (in

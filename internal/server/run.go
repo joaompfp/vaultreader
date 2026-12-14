@@ -63,6 +63,7 @@ func Run(o Options) {
 		appdataDir: o.AppdataDir,
 		idx:        idx,
 		shares:     newShareStore(o.AppdataDir),
+		mcp:        newMCPStore(o.AppdataDir),
 		auditLog:   newAuditLog(o.AppdataDir),
 	}
 	srv.loadConfig()
