@@ -88,6 +88,16 @@ Go files below are in `internal/server/` unless a path is given. They share `pac
 - Plain markdown images `![alt](path)` in shared notes are rewritten alongside `![[…]]` embeds (second pass in `rewriteShareImageURLs`). Keep it.
 - Goldmark HTML-escapes `&` to `&amp;` in attribute values; decode entities before parsing URLs out of rendered HTML.
 
+### MCP
+- `/mcp` answers POST only (GET and DELETE are 405). Stateless Streamable HTTP: one JSON-RPC message or batch per request, one `application/json` body back. No SSE, no `Mcp-Session-Id`, nothing kept per client between requests.
+- Any request carrying an `Origin` header is refused with 403, and no CORS header is ever sent, so a web page cannot reach the endpoint. Clients that omit `Origin` are unaffected.
+- `Content-Type` must be `application/json` (415 otherwise), so a bare `curl -d` fails until the header is added.
+- Keys are minted at `POST /api/mcp/clients` with the admin token, returned in plain text once, and `appdata/mcp_clients.json` keeps only the SHA-256. `DELETE /api/mcp/clients/revoke?id=...` takes effect on the next request: no restart, no cache to clear.
+- A key can be scoped to a list of vaults. Every tool checks that scope: naming an out-of-scope vault is an error, while `resolve_note` reports an out-of-scope note as an ordinary miss, so a scoped key cannot probe for titles it may not see.
+- Every tool is read-only. Writes stay on the files API (`safePath`, `isWritable`, `s.audit`), so an MCP key cannot corrupt a vault.
+- Limits: 240 requests per minute per key, 1 MiB request body, `read_note` 256 KiB by default and 1 MiB with `max_bytes`.
+- Both routes sit behind the `mcp` feature flag, so `mcp: false` closes them where agents should not read vaults.
+
 ### Routing
 - `/api/trash` is GET-only (405 otherwise); delete via `/api/trash/empty` (optional `?path=`).
 - `/api/shares/revoke` is DELETE-only with `?token=`; bulk revoke is `/api/shares/revoke-all`.
